@@ -1,0 +1,121 @@
+.bg-custom-back {
+    background-color: #1a1a2e;
+}
+
+.bg-custom-back-1 {
+    background-color: #16213e;
+}
+
+.bg-custom-back-lbl {
+    background-color: #1a1a2e;
+}
+
+.border-custom {
+    border-color: #0f3460;
+}
+
+.animate-spin-slow {
+    animation: spin 20s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.firebase-login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: white;
+    background-color: #EA4335;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s duration;
+    margin-bottom: 0.75rem;
+}
+
+.firebase-login-btn:hover {
+    background-color: #D33425;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(234, 67, 53, 0.4);
+}
+
+.firebase-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.5rem;
+    fill: white;
+}
+
+.action-pill {
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 100, 242, 0.12);
+    background: rgba(255,255,255,0.02);
+    color: #cfe0ff;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.action-pill:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(28, 100, 242, 0.08);
+}
+
+.sidebar-user-card {
+    background: linear-gradient(180deg, rgba(15, 15, 17, 0.6) 0%, rgba(10, 10, 15, 0.6) 100%);
+    border: 1px solid rgba(28, 100, 242, 0.12);
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.badge-outline {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d1d5db;
+    background: transparent;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+/* Modal styles */
+.modal-backdrop {
+    backdrop-filter: blur(6px);
+}
+
+.modal-dialog {
+    border: 1px solid rgba(28, 100, 242, 0.28);
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(7, 10, 16, 0.9), rgba(9, 9, 13, 0.9));
+    box-shadow: 0 20px 40px rgba(2, 6, 23, 0.6);
+}
+
+.table-header-input:focus {
+    outline: none;
+    box-shadow: 0 8px 24px rgba(28, 100, 242, 0.06);
+    border: 1px solid rgba(28, 100, 242, 0.3);
+}

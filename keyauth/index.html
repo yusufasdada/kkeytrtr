@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-custom-back-1 text-white overflow-x-hidden">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="title" content="KeyAuth - Authentication made for everyone!">
+    <meta content="Secure your software against piracy" name="description" />
+    <meta name="author" content="KeyAuth" />
+    <meta name="keywords" content="KeyAuth, Cloud Authentication, API authentication" />
+    <link rel="shortcut icon" type="image/jpg" href="https://cdn.keyauth.cc/global/imgs/Favicon.png">
+
+    <title>KeyAuth - Login</title>
+
+    <link rel="canonical" href="https://keyauth.cc" />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.keyauth.cc/v4/css/oput.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdn.lineicons.com/4.0/lineicons.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet"/>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-analytics-compat.js"></script>
+
+    <style>
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .notification.hide {
+            animation: slideOut 0.3s ease-out forwards;
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2) 0%, rgba(22, 163, 74, 0.1) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #22c55e;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(220, 38, 38, 0.1) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 119, 6, 0.1) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            color: #f59e0b;
+        }
+
+        .notification.loading {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.1) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #3b82f6;
+        }
+
+        .notification-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-feedback {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .input-feedback.show {
+            opacity: 1;
+        }
+
+        .input-success {
+            border-color: #22c55e !important;
+        }
+
+        .input-error {
+            border-color: #ef4444 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-gradient-to-r from-blue-500/5 to-blue-500/5 rounded-full blur-3xl animate-spin-slow"></div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <section class="flex items-center justify-center min-h-screen">
+        <div class="bg-custom-back rounded-xl p-4 md:p-10 w-full max-w-lg flex flex-col justify-center mx-2">
+
+            <!-- Logo Banner -->
+            <div class="flex justify-center mb-3">
+                <a href="../">
+                    <img src="https://cdn.keyauth.cc/v3/imgs/KeyauthBanner.png" alt="KeyAuth Logo" class="h-12 md:h-20 w-auto" />
+                </a>
+            </div>
+
+            <!-- Login Form -->
+            <div class="space-y-4 md:space-y-6 flex-1" id="loginForm">
+                <div class="input-group">
+                    <input
+                        type="email"
+                        id="username"
+                        name="username"
+                        class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-custom appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer transition-colors"
+                        placeholder=" "
+                        autocomplete="on"
+                        required />
+                    <label
+                        for="username"
+                        class="absolute text-sm text-gray-500 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-custom-back-lbl px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">
+                        Email Address
+                    </label>
+                    <span class="input-feedback" id="emailFeedback"></span>
+                </div>
+
+                <div>
+                    <div class="input-group">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-custom appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer transition-colors"
+                            placeholder=" "
+                            autocomplete="on"
+                            required />
+                        <label
+                            for="password"
+                            class="absolute text-sm text-gray-500 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-custom-back-lbl px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">
+                            Password
+                        </label>
+                        <span class="input-feedback" id="passwordFeedback"></span>
+                    </div>
+                    <div class="flex justify-end mt-1">
+                        <a href="https://keyauth.cc/forgot/" class="text-xs text-blue-500 hover:underline">
+                            Forgot your password?
+                        </a>
+                    </div>
+                </div>
+
+                <button type="button" id="loginBtn" class="cursor-pointer text-white hover:bg-blue-700 hover:text-white focus:ring-0 focus:outline-none transition duration-200 font-medium rounded-lg text-sm px-5 py-2.5 text-center items-center mb-3 w-full bg-custom-back-1 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2">
+                    <span id="loginBtnText">Log In</span>
+                    <svg class="w-3.5 h-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9"></path>
+                    </svg>
+                </button>
+
+                <!-- Firebase Login Button -->
+                <button type="button" id="firebaseLogin" class="firebase-login-btn">
+                    <svg class="firebase-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
+                        <path d="M130.9 25.5c-2.1-4.7-7.4-6.9-12.1-4.8L4.4 73.3c-4.7 2.1-6.9 7.4-4.8 12.1L40.2 176l80.6-91.5c2-2.3 2-5.8 0-8zM379.6 106.4c-2.1-4.7-7.4-6.9-12.1-4.8L253.1 154.1l40.7 90.5 93.5-42.4c4.7-2.1 6.9-7.4 4.8-12.1zM247.8 272.5l-80.6 91.5c-2 2.3-2 5.8 0 8.1l80.6 91.5c2.1 2.4 5.7 2.4 7.8 0l80.6-91.5c2-2.3 2-5.8 0-8.1l-80.6-91.5c-2.1-2.3-5.7-2.3-7.8 0zm-115.7 91.5L51.5 272.5c-2.1-2.4-5.7-2.4-7.8 0L2.4 313.9c-2.1 2.3-2.1 5.8 0 8.1l40.7 46.1 80.6-91.5zM208.9 486.5c2.1 4.7 7.4 6.9 12.1 4.8l114.4-52.6c4.7-2.1 6.9-7.4 4.8-12.1L309.3 336l-93.5 42.4c-4.7 2.1-6.9 7.4-4.8 12.1l37.9 84zM5.2 405.7c2.1 4.7 7.4 6.9 12.1 4.8l114.4-52.6c4.7-2.1 6.9-7.4 4.8-12.1L85.6 176 44.9 336c-2.1 4.7-.1 10.4 4.3 12.3z"/>
+                    </svg>
+                    Login with Firebase
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Firebase Configuration Script -->
+    <script src="./firebase.js"></script>
+    <script>
+        // Notification System
+        function showNotification(message, type = 'info', duration = 4000) {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = '';
+            if (type === 'success') {
+                icon = '<i class="ri-check-line notification-icon"></i>';
+            } else if (type === 'error') {
+                icon = '<i class="ri-close-line notification-icon"></i>';
+            } else if (type === 'warning') {
+                icon = '<i class="ri-alert-line notification-icon"></i>';
+            } else if (type === 'loading') {
+                icon = '<span class="spinner notification-icon"></span>';
+            }
+            
+            notification.innerHTML = `${icon}<span>${message}</span>`;
+            container.appendChild(notification);
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    notification.classList.add('hide');
+                    setTimeout(() => notification.remove(), 300);
+                }, duration);
+            }
+            
+            return notification;
+        }
+
+        // Input Feedback
+        function setInputFeedback(inputId, feedbackId, type) {
+            const input = document.getElementById(inputId);
+            const feedback = document.getElementById(feedbackId);
+            
+            if (type === 'success') {
+                input.classList.add('input-success');
+                input.classList.remove('input-error');
+                feedback.innerHTML = '<i class="ri-check-line"></i>';
+                feedback.className = 'input-feedback show';
+                feedback.style.color = '#22c55e';
+            } else if (type === 'error') {
+                input.classList.add('input-error');
+                input.classList.remove('input-success');
+                feedback.innerHTML = '<i class="ri-close-line"></i>';
+                feedback.className = 'input-feedback show';
+                feedback.style.color = '#ef4444';
+            } else {
+                input.classList.remove('input-success', 'input-error');
+                feedback.className = 'input-feedback';
+            }
+        }
+
+        // Clear feedback
+        function clearFeedback() {
+            setInputFeedback('username', 'emailFeedback', '');
+            setInputFeedback('password', 'passwordFeedback', '');
+        }
+
+        // Login Handler
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            handleLocalLogin();
+        });
+
+        // Clear feedback on input
+        document.getElementById('username').addEventListener('input', clearFeedback);
+        document.getElementById('password').addEventListener('input', clearFeedback);
+    </script>
+</body>
+
+</html>

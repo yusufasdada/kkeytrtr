@@ -1,0 +1,1 @@
+node_bundler = "esbuild"  # JavaScript dosyalarını nasıl derlesin?

@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-[#09090d] text-white overflow-x-hidden dark">
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+  <script src="firebase.js"></script>
+  <link rel="stylesheet" href="https://cdn.keyauth.cc/v3/scripts/highlight.css">
+  <script src="https://cdn.keyauth.cc/v3/scripts/highlight.min.js"></script>
+  <script src="https://cdn.keyauth.cc/dashboard/unixtolocal.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
+  <link href="https://cdn.lineicons.com/5.0/lineicons.css" rel="stylesheet" />
+  <link rel="shortcut icon" type="image/jpg" href="https://cdn.keyauth.cc/front/assets/img/favicon.png">
+  <link href="https://cdn.keyauth.cc/v2/assets/plugins/custom/datatables/datatables.bundle.css" rel="stylesheet"
+    type="text/css" />
+  <meta name="apple-itunes-app" content="app-id=6503321465">
+  <title>KeyAuth - Open Source Auth</title>
+  <script>
+    if (window.history.replaceState) {
+      window.history.replaceState(null, null, window.location.href);
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdn.keyauth.cc/v3/dist/dashboard.css">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+  <link rel="stylesheet" href="https://cdn.keyauth.cc/v3/dist/output.css">
+  <script src="https://cdn.keyauth.cc/v3/dist/flowbite.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.keyauth.cc/v3/scripts/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+
+<body>
+  <div data-loader id="loader" class="bg-[#0f0f17] hidden">
+    <div class="text-center grid h-screen place-items-center">
+      <div role="status" class="mt-96">
+        <svg aria-hidden="true" class="inline w-8 h-8 mr-2 text-[#09090d] animate-spin fill-blue-600"
+          viewBox="0 0 100 101" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+            fill="currentColor" />
+          <path
+            d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
+            fill="currentFill" />
+        </svg>
+      </div>
+      <div class="block mt-32">
+        <span class="text-xs font-semibold text-gray-500">
+          Loading taking a while? <a href="?page=manage-apps" class="text-blue-500 hover:underline">Please feel free to
+            return.</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="fixed z-30 w-full bg-[#0f0f17] border-[#09090d]">
+    <div class="py-3 px-3 lg:px-5 lg:pl-3">
+      <div class="flex justify-between items-center">
+        <div class="flex justify-start items-center">
+          <button type="button" id="toggleSidebarMobile" aria-expanded="true" aria-controls="sidebar"
+            class="p-2 mr-2 text-white rounded cursor-pointer lg:hidden hover:opacity-60 focus:ring-0">
+            <svg id="toggleSidebarMobileHamburger" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd"
+                d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                clip-rule="evenodd"></path>
+            </svg>
+            <svg id="toggleSidebarMobileClose" class="hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg">
+              <path fill-rule="evenodd"
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"></path>
+            </svg>
+          </button>
+          <a href="?page=manage-apps">
+            <img src="https://cdn.keyauth.cc/v3/imgs/KeyauthBanner.png" alt="KeyAuth Icon"
+              style="max-width: 100px; height: auto;">
+          </a>
+        </div>
+        <div class="hidden md:block">
+          <a href="https://keyauthdocs.apidog.io" target="_blank" type="button"
+            class="inline-flex text-white bg-[#0f0f17] hover:opacity-60 hover:text-blue-700 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-1 transition duration-200 pt-3"
+            style="margin-left: 150px;">
+            <i class="ri-code-s-slash-line mr-2"></i>Documentation
+          </a>
+          <a href="https://github.com/keyauth" target="_blank" type="button"
+            class="inline-flex text-white bg-[#0f0f17] hover:opacity-60 hover:text-blue-700 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-1 transition duration-200 pt-3"
+            style="margin-left: 75;">
+            <i class="ri-github-fill mr-2"></i>Examples
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="flex overflow-hidden pt-16 bg-[#09090d]">
+    <style>
+      *::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+
+    <aside id="sidebar"
+      class="flex hidden fixed top-0 left-0 z-20 flex-col flex-shrink-0 pt-16 w-64 h-full duration-200 lg:flex transition-width"
+      aria-label="Sidebar">
+      <div class="flex relative flex-col flex-1 pt-0 min-h-0 bg-[#0f0f17] border-r border-[#0f0f17]">
+        <div class="flex overflow-y-auto flex-col flex-1 pt-5 pb-4">
+          <div class="flex-1 px-3 space-y-1 bg-[#0f0f17] mt-8">
+
+            <div class="w-full max-w-sm border border-gray-700 rounded-lg shadow">
+              <div class="flex justify-end px-4 pt-2">
+                <button id="dropdownButton" data-dropdown-toggle="dropdown"
+                  class="inline-block text-gray-500 hover:opacity-60 focus:ring-0 p-1.5" type="button">
+                  <span class="sr-only">Open dropdown</span>
+                  <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+                    viewBox="0 0 16 3">
+                    <path
+                      d="M2 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm6.041 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM14 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" />
+                  </svg>
+                </button>
+                <div id="dropdown" class="z-10 hidden text-base list-none bg-[#09090d] rounded-lg shadow w-44">
+                  <ul class="py-2" aria-labelledby="dropdownButton">
+                    <li><a href="?page=account-settings"
+                        class="block px-4 py-2 text-sm text-white hover:bg-blue-700">Account Settings</a></li>
+                    <li><a href="?page=account-logs"
+                        class="block px-4 py-2 text-sm text-white hover:bg-blue-700">Account Logs</a></li>
+                    <li><a href="#" onclick="handleLogout(); return false;"
+                        class="block px-4 py-2 text-sm text-white hover:bg-blue-700">Log Out</a></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flex items-center px-4 pb-4 ml-6">
+                <div id="userAvatar"
+                  class="w-12 h-12 rounded-full mr-3 flex items-center justify-center text-white font-bold text-xl"
+                  style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">U</div>
+                <div class="ml-4 flex flex-col mr-4">
+                  <h5 id="userName" class="text-lg font-medium text-blue-700 ml-5">Loading...</h5>
+                  <label id="userExpires" class="text-sm text-gray-400"><b>Expires:</b> Never </label>
+                </div>
+              </div>
+
+              <div class="px-4 pb-4">
+                <p
+                  class="text-center text-transparent bg-clip-text bg-gradient-to-r to-blue-600 from-sky-400 text-xs font-black px-1.5 py-0.5 rounded border mb-2">
+                  TESTER PLAN</p>
+              </div>
+            </div>
+            <br>
+
+            <div class="mb-4 border-b border-[#0f0f17]">
+              <ul class="grid grid-cols-3 -mb-px text-sm font-medium text-center" id="myTab"
+                data-tabs-toggle="#myTabContent" role="tablist">
+                <li class="mr-2" role="presentation">
+                  <button class="inline-block p-4 rounded-t-lg hover:opacity-60" id="app-tab" data-tabs-target="#app"
+                    type="button" role="tab" aria-controls="app" data-tbt="app" aria-selected="false">App</button>
+                </li>
+                <li class="mr-2" role="presentation">
+                  <button class="inline-block p-4 rounded-t-lg hover:opacity-60" id="account-tab"
+                    data-tabs-target="#account" type="button" role="tab" data-tbt="account" aria-controls="account"
+                    aria-selected="false">Account</button>
+                </li>
+              </ul>
+            </div>
+            <div id="myTabContent">
+              <div class="hidden p-4 rounded-lg" id="app" role="tabpanel" aria-labelledby="app-tab">
+                <ul class="space-y-2 font-medium">
+                  <li>
+                    <a href="?page=licenses"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-key-2-fill"></i>
+                      <span class="ml-3">Licenses</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=users"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-group-line"></i>
+                      <span class="ml-3">Users</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=tokens"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-price-tag-3-fill"></i>
+                      <span class="ml-3">Tokens</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=subscriptions"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-vip-crown-line"></i>
+                      <span class="ml-3">Subscriptions</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=chats"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-chat-4-line"></i>
+                      <span class="ml-3">Chats</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=sessions"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-time-line"></i>
+                      <span class="ml-3">Sessions</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=webhooks"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-webhook-line"></i>
+                      <span class="ml-3">Webhooks</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=files"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-file-download-line"></i>
+                      <span class="ml-3">Files</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=vars"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-information-line"></i>
+                      <span class="ml-3">Variables</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=logs"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-database-2-line"></i>
+                      <span class="ml-3">Logs</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=blacklists"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-prohibited-2-line"></i>
+                      <span class="ml-3">Blacklists</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=whitelists"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-check-line"></i>
+                      <span class="ml-3">Whitelists</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div class="hidden p-4 rounded-lg " id="account" role="tabpanel" aria-labelledby="account-tab">
+                <ul class="space-y-2 font-medium">
+                  <li>
+                    <a href="?page=forms"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-survey-line"></i>
+                      <span class="ml-3">Forms</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=upgrade"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-secure-payment-line"></i>
+                      <span class="ml-3">Upgrade</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="?page=account-settings"
+                      class="flex items-center p-2 rounded-lg text-gray-300 hover:opacity-60 hover:bg-blue-700 group">
+                      <i class="ri-tools-line"></i>
+                      <span class="ml-3">Settings</span>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="hidden fixed inset-0 z-10" id="sidebarBackdrop"></div>
+    <div id="main-content" class="overflow-y-auto relative w-full h-full lg:ml-64">
+      <main>
+
+        <!-- LICENSES PAGE -->
+        <div id="page-licenses" class="p-4 bg-[#09090d] block sm:flex items-center justify-between lg:mt-1.5"
+          style="display:none;">
+          <div class="mb-1 w-full bg-[#0f0f17] rounded-xl">
+            <div class="mb-4 p-4">
+              <nav class="flex mb-5" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-2">
+                  <li class="inline-flex items-center">
+                    <a href="?page=manage-apps"
+                      class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
+                      <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                        fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
+                      </svg>
+                      Manage Apps
+                    </a>
+                  </li>
+                  <li>
+                    <div class="flex items-center">
+                      <i class="lni lni-angle-double-right mr-2"></i>
+                      <label class="inline-flex items-center text-sm font-medium text-gray-400">Current App:
+                        Yusufiiyusuf3's Application </label>
+                    </div>
+                  </li>
+                  <li>
+                    <i class="lni lni-angle-double-right mr-2"></i>
+                    <label class="inline-flex items-center text-sm font-medium text-red-600">
+                      You don't have a subscription! <a href="?page=upgrade" class="text-blue-600 hover:underline">
+                        &nbsp;Upgrade Now.
+                      </a>
+                    </label>
+                  </li>
+                </ol>
+              </nav>
+              <h1 class="text-xl font-semibold text-white-900 sm:text-2xl ">Licenses</h1>
+              <p class="text-xs text-gray-500">Licenses allow your users to register on your application.
+                <a href="https://keyauthdocs.apidog.io/dashboard/app/licenses" target="_blank"
+                  class="text-blue-600  hover:underline">Learn More</a>.
+              </p>
+              <br>
+
+              <div class="p-4 flex flex-col">
+                <div class="overflow-x-auto">
+                  <form method="POST">
+                    <button type="button"
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="create-license-modal" data-modal-target="create-license-modal">
+                      <i class="ri-add-circle-line mr-2"></i>Create A License
+                    </button>
+                    <button type="button"
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="ban-hwid-modal-license">
+                      <i class="ri-prohibited-2-line mr-2"></i>Ban HWID
+                    </button>
+                    <button type="button"
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="add-time-license-modal">
+                      <i class="ri-time-line mr-2"></i>Add Time To Unused Licenses
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      name="dllicenses">
+                      <i class="ri-download-line mr-2"></i>Export Licenses
+                    </button>
+                    <button type="button"
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      id="delete-selected-licenses">
+                      <i class="ri-delete-bin-line mr-2"></i>Delete Selected
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="del-all-licenses-modal">
+                      <i class="ri-delete-bin-2-line mr-2"></i>Delete All Licenses
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="del-used-licenses-modal">
+                      <i class="ri-delete-bin-2-line mr-2"></i>Delete All Used Licenses
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="del-unused-licenses-modal">
+                      <i class="ri-delete-bin-2-line mr-2"></i>Delete All Unused Licenses
+                    </button>
+                  </form>
+
+                  <!-- Create License Modal -->
+                  <div id="create-license-modal" tabindex="-1" aria-hidden="true"
+                    class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative w-full max-w-md max-h-full">
+                      <div class="relative bg-[#0f0f17] rounded-lg border border-[#1d4ed8] shadow">
+                        <div class="px-6 py-6 lg:px-8">
+                          <h3 class="mb-4 text-xl font-medium text-white-900">Create A New License</h3>
+                          <hr class="h-px mb-4 mt-4 bg-gray-700 border-0">
+                          <form class="space-y-6" method="POST">
+                            <div class="relative mb-4">
+                              <input type="number" id="licenseAmount" name="licenseAmount" value="1"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder=" " required>
+                              <label for="licenseAmount"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">License
+                                Amount</label>
+                            </div>
+
+                            <div class="relative mb-4">
+                              <input type="text" id="licenseMask" name="licenseMask"
+                                value="******_******_******_******_******_******"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder=" ">
+                              <label for="licenseMask"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">License
+                                Mask</label>
+                            </div>
+
+                            <div class="flex items-center mb-4">
+                              <input id="lowercase" name="lowercase" type="checkbox"
+                                class="w-4 h-4 text-blue-600 bg-[#0f0f17] border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                                checked>
+                              <label for="lowercase" class="ml-2 text-sm font-medium text-white-900">Lowercase
+                                Letters</label>
+                            </div>
+
+                            <div class="flex items-center mb-4">
+                              <input id="uppercase" name="uppercase" type="checkbox"
+                                class="w-4 h-4 text-blue-600 bg-[#0f0f17] border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                                checked>
+                              <label for="uppercase" class="ml-2 text-sm font-medium text-white-900">Uppercase
+                                Letters</label>
+                            </div>
+
+                            <div class="relative mb-4 pt-3">
+                              <select id="sub" name="sub"
+                                class="mt-2 bg-[#0f0f17] border border-gray-700 text-white-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                <option value="default">1 (default)</option>
+                              </select>
+                              <label for="sub"
+                                class="mt-5 absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Subscription</label>
+                            </div>
+
+                            <div class="relative mb-4">
+                              <input type="text" id="licenseNote" name="licenseNote"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder=" ">
+                              <label for="licenseNote"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">License
+                                Note</label>
+                            </div>
+
+                            <div class="relative mb-4">
+                              <select id="expiryUnit" name="expiryUnit"
+                                class="bg-[#0f0f17] border border-gray-700 text-white-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                <option value="1">Seconds</option>
+                                <option value="60">Minutes</option>
+                                <option value="3600">Hours</option>
+                                <option value="86400">Days</option>
+                                <option value="604800">Weeks</option>
+                                <option value="2629743">Months</option>
+                                <option value="31556926">Years</option>
+                                <option value="315569260">Lifetime</option>
+                              </select>
+                              <label for="expiryUnit"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">License
+                                Expiry Unit</label>
+                            </div>
+
+                            <div class="relative mb-4">
+                              <input type="text" id="licenseDuration" name="licenseDuration"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder=" ">
+                              <label for="licenseDuration"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">License
+                                Duration</label>
+                            </div>
+
+                            <button name="generatelicense"
+                              class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Generate
+                              Keys</button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Ban HWID Modal (Licenses Page) -->
+                  <div id="ban-hwid-modal-license" tabindex="-1" aria-hidden="true"
+                    class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative w-full max-w-md max-h-full">
+                      <div class="relative bg-[#0f0f17] rounded-lg border border-red-700 shadow">
+                        <div class="px-6 py-6 lg:px-8">
+                          <h3 class="mb-4 text-xl font-medium text-white-900">Ban HWID</h3>
+                          <hr class="h-px mb-4 mt-4 bg-gray-700 border-0">
+                          <form class="space-y-6" id="banHwidFormLicense">
+                            <div class="relative mb-4">
+                              <input type="text" id="hwidToBanLicense" name="hwid"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-red-700 appearance-none focus:ring-0 peer"
+                                placeholder=" " required>
+                              <label for="hwidToBanLicense"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-red-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">HWID</label>
+                            </div>
+                            <div class="relative mb-4">
+                              <input type="text" id="banReasonLicense" name="reason"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-red-700 appearance-none focus:ring-0 peer"
+                                placeholder=" " maxlength="200">
+                              <label for="banReasonLicense"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-red-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Ban
+                                Reason (Optional)</label>
+                            </div>
+                            <button type="button" onclick="banHwid('license')"
+                              class="w-full text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Ban
+                              HWID</button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="relative overflow-x-auto shadow-md sm:rounded-lg pt-5">
+                    <table id="kt_datatable_licenses" class="w-full text-sm text-left text-white">
+                      <thead>
+                        <tr class="fw-bolder fs-6 text-blue-700 px-7">
+                          <th class="px-6 py-3">Select</th>
+                          <th class="px-6 py-3">License</th>
+                          <th class="px-6 py-3">Creation Date</th>
+                          <th class="px-6 py-3">Generated By</th>
+                          <th class="px-6 py-3">Duration</th>
+                          <th class="px-6 py-3">Note</th>
+                          <th class="px-6 py-3">Used On</th>
+                          <th class="px-6 py-3">Used By</th>
+                          <th class="px-6 py-3">Status</th>
+                          <th class="px-6 py-3">Actions</th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- USERS PAGE -->
+        <div id="page-users" class="p-4 bg-[#09090d] block sm:flex items-center justify-between lg:mt-1.5">
+          <div class="mb-1 w-full bg-[#0f0f17] rounded-xl">
+            <div class="mb-4 p-4">
+              <nav class="flex mb-5" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-2">
+                  <li class="inline-flex items-center">
+                    <a href="?page=manage-apps"
+                      class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white">
+                      <svg class="w-3 h-3 mr-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                        fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
+                      </svg>
+                      Manage Apps
+                    </a>
+                  </li>
+                  <li>
+                    <div class="flex items-center">
+                      <i class="lni lni-angle-double-right mr-2"></i>
+                      <label class="inline-flex items-center text-sm font-medium text-gray-400">Current App:
+                        Yusufiiyusuf3's Application </label>
+                    </div>
+                  </li>
+                  <li>
+                    <i class="lni lni-angle-double-right mr-2"></i>
+                    <label class="inline-flex items-center text-sm font-medium text-red-600">
+                      You don't have a subscription! <a href="?page=upgrade" class="text-blue-600 hover:underline">
+                        &nbsp;Upgrade Now.
+                      </a>
+                    </label>
+                  </li>
+                </ol>
+              </nav>
+              <h1 class="text-xl font-semibold text-white-900 sm:text-2xl ">Users</h1>
+              <p class="text-xs text-gray-500">After someone registers for your app with a license, they will appear
+                here.
+                <a href="https://keyauthdocs.apidog.io/dashboard/app/users" target="_blank"
+                  class="text-blue-600  hover:underline">Learn More</a>.
+              </p>
+              <br>
+
+              <div class="p-4 flex flex-col">
+                <div class="overflow-x-auto">
+                  <form method="POST">
+                    <button type="button"
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="create-user-modal" data-modal-target="create-user-modal">
+                      <i class="ri-add-circle-line mr-2"></i>Create User
+                    </button>
+                    <a href="?page=user-vars"
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200">
+                      <i class="ri-user-add-line mr-2"></i>User Variables
+                    </a>
+                    <button type="button"
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="extend-user-modal" data-modal-target="extend-user-modal">
+                      <i class="ri-time-line mr-2"></i>Extend User(s)
+                    </button>
+                    <button type="button"
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="subtract-user-modal" data-modal-target="subtract-user-modal">
+                      <i class="ri-history-line mr-2"></i>Subtract User(s)
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-blue-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      name="dlusers">
+                      <i class="ri-download-line mr-2"></i>Export Users
+                    </button>
+
+                    <button type="button"
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="ban-hwid-modal-user">
+                      <i class="ri-prohibited-2-line mr-2"></i>Ban HWID
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="del-all-users-modal" data-modal-target="del-all-users-modal">
+                      <i class="ri-delete-bin-2-line mr-2"></i>Delete All Users
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="del-expired-users-modal" data-modal-target="del-expired-users-modal">
+                      <i class="ri-delete-bin-2-line mr-2"></i>Delete Expired Users
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="reset-all-users-hwid-modal" data-modal-target="reset-all-users-hwid-modal">
+                      <i class="ri-refresh-line mr-2"></i>Reset All Users HWID
+                    </button>
+                    <button
+                      class="inline-flex text-white bg-red-700 hover:opacity-60 focus:ring-0 font-medium rounded-lg text-sm px-5 py-2.5 mb-2 transition duration-200"
+                      data-modal-toggle="unban-all-users-modal" data-modal-target="unban-all-users-modal">
+                      <i class="ri-check-line mr-2"></i>Unban All Users
+                    </button>
+                  </form>
+
+                  <!-- Create User Modal -->
+                  <div id="create-user-modal" tabindex="-1" aria-hidden="true"
+                    class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative w-full max-w-md max-h-full">
+                      <div class="relative bg-[#0f0f17] rounded-lg border border-[#1d4ed8] shadow">
+                        <div class="px-6 py-6 lg:px-8">
+                          <h3 class="mb-4 text-xl font-medium text-white-900">Create User</h3>
+                          <hr class="h-px mb-4 mt-4 bg-gray-700 border-0">
+                          <form class="space-y-6" method="POST">
+                            <div class="relative mb-4">
+                              <input type="text" id="username" name="username"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder=" " autocomplete="on">
+                              <label for="username"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Username</label>
+                            </div>
+
+                            <div class="relative mb-4">
+                              <input type="password" id="password" name="password"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder=" " autocomplete="on">
+                              <label for="password"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Password</label>
+                            </div>
+
+                            <div class="relative mb-4">
+                              <input type="email" id="email" name="email"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-gray-700 appearance-none focus:ring-0  peer"
+                                placeholder="(Optional)" autocomplete="on">
+                              <label for="email"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Email</label>
+                            </div>
+
+                            <p class="text-xs text-gray-500">Generate and store secure passwords with
+                              <a href="https://go.getproton.me/SH1Eq" target="_blank"
+                                class="text-blue-600 hover:underline mb-6">Proton Pass</a>
+                            </p>
+
+                            <div class="relative mb-4 pt-3">
+                              <select id="sub" name="sub"
+                                class="mt-2 bg-[#0f0f17] border border-gray-700 text-white-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                <option value="default">default</option>
+                              </select>
+                              <label for="sub"
+                                class="mt-5 absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Subscription</label>
+                            </div>
+
+                            <div class="relative max-w-sm">
+                              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                <svg class="w-4 h-4 text-gray-500 " aria-hidden="true"
+                                  xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                                  <path
+                                    d="M20 4a2 2 0 0 0-2-2h-2V1a1 1 0 0 0-2 0v1h-3V1a1 1 0 0 0-2 0v1H6V1a1 1 0 0 0-2 0v1H2a2 2 0 0 0-2 2v2h20V4ZM0 18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8H0v10Zm5-8h10a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2Z" />
+                                </svg>
+                              </div>
+                              <input datepicker datepicker-autohide type="datetime-local" name="expiry"
+                                class="bg-[#0f0f17] border border-gray-700 text-white-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 "
+                                placeholder="Subscription Expiry" value="2025-11-30T05:18" required>
+                              <label for="expiry"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Expiration</label>
+                            </div>
+                            <button name="adduser"
+                              class="w-full text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Add
+                              User</button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Ban HWID Modal (Users Page) -->
+                  <div id="ban-hwid-modal-user" tabindex="-1" aria-hidden="true"
+                    class="fixed top-0 left-0 right-0 z-50 hidden w-full p-4 overflow-x-hidden overflow-y-auto md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative w-full max-w-md max-h-full">
+                      <div class="relative bg-[#0f0f17] rounded-lg border border-red-700 shadow">
+                        <div class="px-6 py-6 lg:px-8">
+                          <h3 class="mb-4 text-xl font-medium text-white-900">Ban HWID</h3>
+                          <hr class="h-px mb-4 mt-4 bg-gray-700 border-0">
+                          <form class="space-y-6" id="banHwidFormUser">
+                            <div class="relative mb-4">
+                              <input type="text" id="hwidToBanUser" name="hwid"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-red-700 appearance-none focus:ring-0 peer"
+                                placeholder=" " required>
+                              <label for="hwidToBanUser"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-red-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">HWID</label>
+                            </div>
+                            <div class="relative mb-4">
+                              <input type="text" id="banReasonUser" name="reason"
+                                class="block px-2.5 pb-2.5 pt-4 w-full text-sm text-white bg-transparent rounded-lg border-1 border-red-700 appearance-none focus:ring-0 peer"
+                                placeholder=" " maxlength="200">
+                              <label for="banReasonUser"
+                                class="absolute text-sm text-gray-400 duration-300 transform -translate-y-4 scale-75 top-2 z-10 origin-[0] bg-[#0f0f17] px-2 peer-focus:px-2 peer-focus:text-red-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:-translate-y-1/2 peer-placeholder-shown:top-1/2 peer-focus:top-2 peer-focus:scale-75 peer-focus:-translate-y-4 left-1">Ban
+                                Reason (Optional)</label>
+                            </div>
+                            <button type="button" onclick="banHwid('user')"
+                              class="w-full text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Ban
+                              HWID</button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="relative overflow-x-auto shadow-md sm:rounded-lg pt-5">
+                    <table id="kt_datatable_users" class="w-full text-sm text-left text-white">
+                      <thead>
+                        <tr class="fw-bolder fs-6 text-blue-700 px-7">
+                          <th class="px-6 py-3">Select</th>
+                          <th class="px-6 py-3">Username</th>
+                          <th class="px-6 py-3">HWID</th>
+                          <th class="px-6 py-3">IP</th>
+                          <th class="px-6 py-3">Creation Date</th>
+                          <th class="px-6 py-3">Last Login Date</th>
+                          <th class="px-6 py-3">Banned?</th>
+                          <th class="px-6 py-3">Actions</th>
+                        </tr>
+                      </thead>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="bg-[#0f0f17] rounded-lg shadow m-4">
+        <div class="w-full mx-auto max-w-screen-xl p-4 md:flex md:items-center md:justify-between">
+          <span class="text-sm text-white-500 sm:text-center">Copyright © 2020 -
+            <script>document.write(new Date().getFullYear())</script> KeyAuth LLC. All Rights Reserved.
+          </span>
+          <ul class="flex flex-wrap items-center mt-3 text-sm font-medium sm:mt-0">
+            <li>
+              <a href="https://keyauth.cc/terms" target="_blank" class="mr-4 hover:underline md:mr-6">Terms and
+                Conditions</a>
+            </li>
+            <li>
+              <a href="https://keyauth.cc/privacy" target="_blank" class="mr-4 hover:underline md:mr-6">Privacy</a>
+            </li>
+            <li>
+              <a href="https://keyauth.win" target="_blank" class="hover:underline">Help</a>
+            </li>
+          </ul>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="https://cdn.keyauth.cc/v2/assets/plugins/global/plugins.bundle.js"></script>
+  <script src="https://cdn.keyauth.cc/v2/assets/js/scripts.bundle.js"></script>
+  <script src="https://cdn.keyauth.cc/dashboard/webauthn.js"></script>
+  <script src="https://cdn.keyauth.cc/dashboard/unixtolocal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://cdn.lineicons.com/5.0/lineicons.css" rel="stylesheet" />
+  <script src="datatables.js"></script>
+  <script src="https://cdn.keyauth.cc/v2/assets/plugins/custom/datatables/datatables.js"></script>
+  <script src="https://cdn.keyauth.cc/v3/scripts/sidebar.js"></script>
+  <script src="https://cdn.keyauth.cc/v3/dist/dashboard.min.js"></script>
+  <script src="s.js"></script>
+
+  <script>
+    // Firebase Auth durumunu kontrol et ve kullanıcı bilgilerini yükle
+    firebase.auth().onAuthStateChanged(function (user) {
+      if (user) {
+        // Kullanıcı bilgilerini göster
+        const userNameEl = document.getElementById('userName');
+        const userAvatarEl = document.getElementById('userAvatar');
+        const userExpiresEl = document.getElementById('userExpires');
+
+        // İsim
+        if (userNameEl) {
+          userNameEl.textContent = user.displayName || user.email.split('@')[0] || 'User';
+        }
+
+        // Avatar
+        if (userAvatarEl) {
+          if (user.photoURL) {
+            userAvatarEl.innerHTML = `<img src="${user.photoURL}" alt="avatar" class="w-full h-full rounded-full object-cover" />`;
+            userAvatarEl.style.background = 'none';
+          } else {
+            const firstLetter = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
+            userAvatarEl.textContent = firstLetter;
+          }
+        }
+
+        // Kullanıcı bilgilerini Firestore'dan al
+        firebase.firestore().collection('users').doc(user.uid).get().then((doc) => {
+          if (doc.exists && userExpiresEl) {
+            const userData = doc.data();
+            if (userData.expiresAt) {
+              const expiresDate = userData.expiresAt.toDate ? userData.expiresAt.toDate() : new Date(userData.expiresAt);
+              userExpiresEl.innerHTML = `<b>Expires:</b> ${expiresDate.toLocaleDateString()}`;
+            }
+          }
+        });
+
+        // URL parametresine göre sayfa göster - ÖNCE SAYFAYI GÖSTER
+        const urlParams = new URLSearchParams(window.location.search);
+        const page = urlParams.get('page') || 'users';
+
+        // Tüm sayfaları gizle
+        document.querySelectorAll('[id^="page-"]').forEach(div => {
+          div.style.display = 'none';
+        });
+
+        // Seçilen sayfayı göster
+        if (page === 'licenses') {
+          const licensesPage = document.getElementById('page-licenses');
+          if (licensesPage) {
+            licensesPage.style.display = 'block';
+          }
+        } else if (page === 'users') {
+          const usersPage = document.getElementById('page-users');
+          if (usersPage) {
+            usersPage.style.display = 'block';
+          }
+        }
+
+        // Sidebar menü linklerini aktif yap
+        document.querySelectorAll('aside a').forEach(link => {
+          const href = link.getAttribute('href');
+          if (href === `?page=${page}` || (page === 'users' && !href.includes('page='))) {
+            link.classList.add('bg-blue-700', 'text-white');
+            link.classList.remove('text-gray-300');
+          } else {
+            link.classList.remove('bg-blue-700', 'text-white');
+            link.classList.add('text-gray-300');
+          }
+        });
+
+        // Sayfa açılışını kaydet
+        const pageNames = {
+          'users': 'Users Page',
+          'licenses': 'Licenses Page',
+          'tokens': 'Tokens Page',
+          'subscriptions': 'Subscriptions Page',
+          'chats': 'Chats Page',
+          'sessions': 'Sessions Page',
+          'webhooks': 'Webhooks Page',
+          'files': 'Files Page',
+          'vars': 'Variables Page',
+          'logs': 'Logs Page',
+          'blacklists': 'Blacklists Page',
+          'whitelists': 'Whitelists Page',
+          'forms': 'Forms Page',
+          'upgrade': 'Upgrade Page',
+          'account-settings': 'Account Settings Page',
+          'account-logs': 'Account Logs Page',
+          'manage-apps': 'Manage Apps Page'
+        };
+
+        const pageName = pageNames[page] || 'Unknown Page';
+
+        // Sayfa görüntüleme aktivitesini kaydet
+        if (typeof trackPageView === 'function') {
+          trackPageView(user, pageName);
+        }
+
+        // Son açılan sayfaları kaydet
+        if (typeof saveUserLastPages === 'function') {
+          saveUserLastPages(user, pageName);
+        }
+
+        // DataTables'ı başlat - SAYFA GÖSTERİLDİKTEN SONRA
+        setTimeout(() => {
+          user.getIdToken().then((idToken) => {
+            if (typeof initDataTables === 'function') {
+              initDataTables(idToken);
+            }
+          }).catch((error) => {
+            console.error('Token error:', error);
+            if (typeof initDataTables === 'function') {
+              initDataTables('');
+            }
+          });
+        }, 500); // 500ms bekle ki sayfa tam yüklensin
+      } else {
+        // Kullanıcı giriş yapmamış, login sayfasına yönlendir
+        window.location.href = '/index.html';
+      }
+    });
+
+    // Logout fonksiyonu
+    function handleLogout() {
+      const user = firebase.auth().currentUser;
+      if (user && typeof trackUserActivity === 'function') {
+        trackUserActivity(user, "logout", {
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      firebase.auth().signOut().then(() => {
+        window.location.href = '/index.html';
+      }).catch((error) => {
+        console.error('Logout error:', error);
+        alert('Logout failed: ' + error.message);
+      });
+    }
+
+    // HWID Ban fonksiyonu
+    async function banHwid(pageType) {
+      const hwidInput = pageType === 'user' ? document.getElementById('hwidToBanUser') : document.getElementById('hwidToBanLicense');
+      const reasonInput = pageType === 'user' ? document.getElementById('banReasonUser') : document.getElementById('banReasonLicense');
+      const modalId = pageType === 'user' ? 'ban-hwid-modal-user' : 'ban-hwid-modal-license';
+
+      const hwid = hwidInput.value.trim();
+      const reason = reasonInput.value.trim();
+
+      if (!hwid) {
+        alert('Please enter a HWID');
+        return;
+      }
+
+      try {
+        const user = firebase.auth().currentUser;
+        if (!user) {
+          alert('You must be logged in to ban HWIDs');
+          return;
+        }
+        function initDataTables(idToken = '') {
+          console.log('🔄 Initializing DataTables...');
+
+          if (typeof $ === 'undefined' || typeof firebase === 'undefined' || !firebase.firestore) {
+            console.error('❌ Required libraries not loaded');
+            setTimeout(() => initDataTables(idToken), 1000);
+            return;
+          }
+
+          const db = firebase.firestore();
+
+          // Licenses sayfası gösteriliyorsa
+          const licensesPage = document.getElementById('page-licenses');
+          if ($('#kt_datatable_licenses').length && licensesPage && licensesPage.style.display !== 'none') {
+            console.log('📋 Initializing Licenses DataTable...');
+
+            if ($.fn.dataTable.isDataTable('#kt_datatable_licenses')) {
+              $('#kt_datatable_licenses').DataTable().destroy();
+            }
+
+            const licensesTable = $('#kt_datatable_licenses').DataTable({
+              "order": [[1, 'desc']],
+              'processing': true,
+              'serverSide': false,
+              'data': [],
+              'columns': [
+                { data: 'checkbox' },
+                { data: 'key' },
+                { data: 'gendate' },
+                { data: 'genby' },
+                { data: 'expires' },
+                { data: 'note' },
+                { data: 'usedon' },
+                { data: 'usedby' },
+                { data: 'status' },
+                { data: 'actions' },
+              ],
+              "language": {
+                "lengthMenu": "Show _MENU_",
+                "processing": "Loading licenses...",
+                "emptyTable": "No licenses found"
+              },
+              "dom": "<'row'" +
+                "<'col-sm-6 d-flex align-items-center justify-conten-start'l>" +
+                "<'col-sm-6 d-flex align-items-center justify-content-end'f>" +
+                ">" +
+                "<'table-responsive'tr>" +
+                "<'row'" +
+                "<'col-sm-12 col-md-5 d-flex align-items-center justify-content-center justify-content-md-start'i>" +
+                "<'col-sm-12 col-md-7 d-flex align-items-center justify-content-center justify-content-md-end'p>" +
+                ">"
+            });
+
+            db.collection('licenses').get().then((snapshot) => {
+              const licensesData = [];
+
+              snapshot.forEach((doc) => {
+                const data = doc.data();
+                const licenseData = {
+                  checkbox: '<input type="checkbox" class="form-check-input">',
+                  key: doc.id,
+                  gendate: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toLocaleString() : (data.createdAt || 'N/A'),
+                  genby: data.createdBy || 'N/A',
+                  expires: data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate().toLocaleDateString() : (data.expiresAt || 'Never'),
+                  note: data.note || '',
+                  usedon: data.lastUsedAt && data.lastUsedAt.toDate ? data.lastUsedAt.toDate().toLocaleString() : (data.lastUsedAt || 'N/A'),
+                  usedby: data.usedBy || 'N/A',
+                  status: data.revoked ? 'Revoked' : 'Active',
+                  actions: '<button class="btn btn-sm btn-primary">View</button>'
+                };
+                licensesData.push(licenseData);
+              });
+
+              licensesTable.clear();
+              licensesTable.rows.add(licensesData);
+              licensesTable.draw(false);
+
+              console.log('✅ Licenses loaded from Firebase:', licensesData.length);
+            }).catch((error) => {
+              console.error('❌ Error loading licenses:', error);
+            });
+          }
+
+          // Users sayfası gösteriliyorsa
+          const usersPage = document.getElementById('page-users');
+          if ($('#kt_datatable_users').length && usersPage && usersPage.style.display !== 'none') {
+            console.log('👥 Initializing Users DataTable...');
+
+            if ($.fn.dataTable.isDataTable('#kt_datatable_users')) {
+              $('#kt_datatable_users').DataTable().destroy();
+            }
+
+            const usersTable = $('#kt_datatable_users').DataTable({
+              "order": [[1, 'desc']],
+              'processing': true,
+              'serverSide': false,
+              'data': [],
+              'columns': [
+                { data: 'checkbox' },
+                { data: 'username' },
+                { data: 'hwid' },
+                { data: 'ip' },
+                { data: 'createdate' },
+                { data: 'lastlogin' },
+                { data: 'banned' },
+                { data: 'actions' },
+              ],
+              "language": {
+                "lengthMenu": "Show _MENU_",
+                "processing": "Loading users...",
+                "emptyTable": "No users found"
+              },
+              "dom": "<'row'" +
+                "<'col-sm-6 d-flex align-items-center justify-conten-start'l>" +
+                "<'col-sm-6 d-flex align-items-center justify-content-end'f>" +
+                ">" +
+                "<'table-responsive'tr>" +
+                "<'row'" +
+                "<'col-sm-12 col-md-5 d-flex align-items-center justify-content-center justify-content-md-start'i>" +
+                "<'col-sm-12 col-md-7 d-flex align-items-center justify-content-center justify-content-md-end'p>" +
+                ">"
+            });
+
+            db.collection('users').get().then((snapshot) => {
+              const usersData = [];
+
+              snapshot.forEach((doc) => {
+                const data = doc.data();
+                const userData = {
+                  checkbox: '<input type="checkbox" class="form-check-input">',
+                  username: data.displayName || data.email || doc.id,
+                  hwid: data.lastHwid || data.hwid || 'N/A',
+                  ip: data.lastIp || data.ip || 'N/A',
+                  createdate: data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toLocaleString() : (data.createdAt || 'N/A'),
+                  lastlogin: data.lastLogin && data.lastLogin.toDate ? data.lastLogin.toDate().toLocaleString() : (data.lastLoginTimestamp && data.lastLoginTimestamp.toDate ? data.lastLoginTimestamp.toDate().toLocaleString() : (data.lastLogin || 'Never')),
+                  banned: data.banned ? 'Yes' : 'No',
+                  actions: '<button class="btn btn-sm btn-primary">View</button>'
+                };
+                usersData.push(userData);
+              });
+
+              usersTable.clear();
+              usersTable.rows.add(usersData);
+              usersTable.draw(false);
+
+              console.log('✅ Users loaded from Firebase:', usersData.length);
+            }).catch((error) => {
+              console.error('❌ Error loading users:', error);
+            });
+          }
+        }
+        // Firebase'e direkt kaydet
+        if (typeof banHwid === 'function' && typeof firebase !== 'undefined') {
+          const db = firebase.firestore();
+          await db.collection('hwid_bans').doc(hwid).set({
+            hwid: hwid,
+            reason: reason || 'No reason provided',
+            bannedBy: user.uid,
+            bannedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            active: true
+          }, { merge: true });
+
+          alert('HWID banned successfully');
+
+          // Aktivite kaydı
+          if (typeof trackUserActivity === 'function') {
+            trackUserActivity(user, "hwid_ban", {
+              hwid: hwid,
+              reason: reason,
+              pageType: pageType,
+              timestamp: new Date().toISOString()
+            });
+          }
+
+          // Modal'ı kapat
+          const modal = document.getElementById(modalId);
+          if (modal) {
+            modal.classList.add('hidden');
+          }
+          if (hwidInput) hwidInput.value = '';
+          if (reasonInput) reasonInput.value = '';
+        }
+      } catch (error) {
+        console.error('Ban HWID error:', error);
+        alert('Error banning HWID: ' + error.message);
+      }
+    }
+
+    // Modal toggle fonksiyonu
+    document.addEventListener('DOMContentLoaded', function () {
+      // Set minimum date to today for expiry input (Turkey timezone)
+      const expiryInput = document.querySelector('#create-user-modal input[name="expiry"]');
+      if (expiryInput) {
+        // Türkiye saati (UTC+3)
+        const now = new Date();
+        const turkeyTime = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' }));
+
+        const currentDateStr = turkeyTime.getFullYear() + '-' +
+          String(turkeyTime.getMonth() + 1).padStart(2, '0') + '-' +
+          String(turkeyTime.getDate()).padStart(2, '0') + 'T' +
+          String(turkeyTime.getHours()).padStart(2, '0') + ':' +
+          String(turkeyTime.getMinutes()).padStart(2, '0');
+
+        expiryInput.value = currentDateStr;
+      }
+
+      // Tüm modal toggle butonlarını seç
+      const modalToggles = document.querySelectorAll('[data-modal-toggle]');
+
+      // Modal dışına tıklayınca kapat
+      document.addEventListener('click', function (e) {
+        if (e.target.classList.contains('fixed') && e.target.classList.contains('z-50')) {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+
+      // Create License Form Submit
+      const createLicenseForm = document.querySelector('#create-license-modal form');
+      if (createLicenseForm) {
+        createLicenseForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            alert('You must be logged in');
+            return;
+          }
+
+          const amount = parseInt(document.getElementById('licenseAmount').value) || 1;
+          const note = document.getElementById('licenseNote').value.trim();
+          const duration = parseInt(document.getElementById('licenseDuration').value) || 0;
+          const expiryUnit = parseInt(document.getElementById('expiryUnit').value) || 86400;
+          const useLowercase = document.getElementById('lowercase').checked;
+          const useUppercase = document.getElementById('uppercase').checked;
+
+          const db = firebase.firestore();
+          const createdLicenses = [];
+
+          try {
+            for (let i = 0; i < amount; i++) {
+              // Generate license key
+              let chars = '';
+              if (useUppercase) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+              if (useLowercase) chars += 'abcdefghijklmnopqrstuvwxyz';
+              chars += '0123456789';
+
+              let key = '';
+              for (let j = 0; j < 6; j++) {
+                if (j > 0) key += '-';
+                for (let k = 0; k < 6; k++) {
+                  key += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+              }
+
+              // Calculate expiry date
+              let expiresAt = null;
+              if (duration > 0) {
+                const expirySeconds = duration * expiryUnit;
+                expiresAt = new Date(Date.now() + (expirySeconds * 1000));
+              }
+
+              // Create license
+              await db.collection('licenses').doc(key).set({
+                code: key,
+                note: note,
+                allowHwidBinding: true,
+                maxHwids: 1,
+                hwids: [],
+                revoked: false,
+                createdBy: user.uid,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                expiresAt: expiresAt
+              });
+
+              createdLicenses.push(key);
+            }
+
+            alert(`✅ Successfully created ${amount} license(s)!`);
+
+            // Modal'ı kapat
+            document.getElementById('create-license-modal').classList.add('hidden');
+            document.getElementById('create-license-modal').classList.remove('flex');
+
+            // Formu temizle
+            createLicenseForm.reset();
+
+            // DataTables'ı yenile
+            if (typeof initDataTables === 'function') {
+              setTimeout(() => {
+                user.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+
+          } catch (error) {
+            console.error('Error creating licenses:', error);
+            alert('❌ Error creating licenses: ' + error.message);
+          }
+        });
+      }
+
+      // ... existing code ...
+
+      // ... existing code ...
+
+      // Create User Form Submit
+      const createUserForm = document.querySelector('#create-user-modal form');
+      if (createUserForm) {
+        createUserForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+
+          const user = firebase.auth().currentUser;
+          if (!user) {
+            alert('You must be logged in');
+            return;
+          }
+
+          const username = document.getElementById('username').value.trim();
+          const password = document.getElementById('password').value;
+          const email = document.getElementById('email').value.trim();
+          const expiryInput = document.querySelector('#create-user-modal input[name="expiry"]').value;
+
+          if (!username || !password) {
+            alert('Username and password are required');
+            return;
+          }
+
+          const db = firebase.firestore();
+
+          try {
+            // Hash password (simple method - in production use better encryption)
+            const hashedPassword = btoa(password).split('').reverse().join('');
+
+            // Calculate expiry
+            let expiresAt = null;
+            if (expiryInput) {
+              expiresAt = new Date(expiryInput);
+            }
+
+            // Create user
+            await db.collection('app_users').add({
+              username: username,
+              email: email || null,
+              password: hashedPassword,
+              licenseKey: null,
+              hwid: null,
+              ip: null,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              expiresAt: expiresAt,
+              lastLogin: null,
+              banned: false,
+              createdBy: user.uid
+            });
+
+            alert(`✅ Successfully created user: ${username}`);
+
+            // Modal'ı kapat
+            document.getElementById('create-user-modal').classList.add('hidden');
+            document.getElementById('create-user-modal').classList.remove('flex');
+
+            // Formu temizle
+            createUserForm.reset();
+
+            // DataTables'ı yenile
+            if (typeof initDataTables === 'function') {
+              setTimeout(() => {
+                user.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+
+          } catch (error) {
+            console.error('Error creating user:', error);
+            alert('❌ Error creating user: ' + error.message);
+          }
+        });
+      }
+
+      // ===== LICENSES BUTTONS =====
+
+      // Export Licenses Button
+      const exportLicensesButton = document.querySelector('button[name="dllicenses"]');
+      if (exportLicensesButton) {
+        exportLicensesButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('licenses').get();
+
+            let csvContent = "License Key,Created At,Created By,Expires At,Note,Status,HWIDs\n";
+
+            snapshot.forEach(doc => {
+              const data = doc.data();
+              const key = doc.id;
+              const createdAt = data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toISOString() : 'N/A';
+              const expiresAt = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate().toISOString() : 'Never';
+              const hwids = data.hwids ? data.hwids.join('; ') : '';
+              const status = data.revoked ? 'Revoked' : 'Active';
+
+              csvContent += `"${key}","${createdAt}","${data.createdBy || 'N/A'}","${expiresAt}","${data.note || ''}","${status}","${hwids}"\n`;
+            });
+
+            // Download CSV
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `licenses_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            alert('✅ Licenses exported successfully!');
+          } catch (error) {
+            console.error('Export error:', error);
+            alert('❌ Error exporting licenses: ' + error.message);
+          }
+        });
+      }
+
+      // Delete All Licenses Button
+      const deleteAllLicensesButton = document.querySelector('button[data-modal-toggle="del-all-licenses-modal"]');
+      if (deleteAllLicensesButton) {
+        deleteAllLicensesButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Are you sure you want to delete ALL licenses? This cannot be undone!')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('licenses').get();
+
+            const batch = db.batch();
+            snapshot.docs.forEach(doc => {
+              batch.delete(doc.ref);
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${snapshot.size} license(s)!`);
+
+            // Refresh DataTables
+            const user = firebase.auth().currentUser;
+            if (user && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                user.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete all licenses error:', error);
+            alert('❌ Error deleting licenses: ' + error.message);
+          }
+        });
+      }
+
+      // Delete Selected Licenses Button
+      const deleteSelectedLicensesButton = document.getElementById('delete-selected-licenses');
+      if (deleteSelectedLicensesButton) {
+        deleteSelectedLicensesButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          // Get all checked checkboxes in licenses table
+          const checkedBoxes = document.querySelectorAll('#kt_datatable_licenses input[type="checkbox"]:checked');
+
+          if (checkedBoxes.length === 0) {
+            alert('⚠️ Please select at least one license to delete');
+            return;
+          }
+
+          if (!confirm(`⚠️ Delete ${checkedBoxes.length} selected license(s)?`)) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const batch = db.batch();
+
+            // Get license keys from the rows
+            checkedBoxes.forEach(checkbox => {
+              const row = checkbox.closest('tr');
+              if (row) {
+                // License key is in the second column (index 1)
+                const cells = row.querySelectorAll('td');
+                if (cells.length > 1) {
+                  const licenseKey = cells[1].textContent.trim();
+                  if (licenseKey) {
+                    const docRef = db.collection('licenses').doc(licenseKey);
+                    batch.delete(docRef);
+                  }
+                }
+              }
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${checkedBoxes.length} license(s)!`);
+
+            // Refresh DataTables
+            const user = firebase.auth().currentUser;
+            if (user && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                user.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete selected licenses error:', error);
+            alert('❌ Error deleting selected licenses: ' + error.message);
+          }
+        });
+      }
+
+      // Delete All Used Licenses Button
+      // Delete All Used Licenses Button
+      const deleteUsedButton = document.querySelector('button[data-modal-toggle="del-used-licenses-modal"]');
+      if (deleteUsedButton) {
+        deleteUsedButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Delete all USED licenses (with HWIDs bound)?')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('licenses').get();
+
+            const batch = db.batch();
+            let count = 0;
+
+            snapshot.docs.forEach(doc => {
+              const data = doc.data();
+              if (data.hwids && data.hwids.length > 0) {
+                batch.delete(doc.ref);
+                count++;
+              }
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${count} used license(s)!`);
+
+            // Refresh DataTables
+            const user = firebase.auth().currentUser;
+            if (user && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                user.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete used error:', error);
+            alert('❌ Error deleting used licenses: ' + error.message);
+          }
+        });
+      }
+
+      // Delete All Unused Licenses Button
+      const deleteUnusedButton = document.querySelector('button[data-modal-toggle="del-unused-licenses-modal"]');
+      if (deleteUnusedButton) {
+        deleteUnusedButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Delete all UNUSED licenses (without HWIDs)?')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('licenses').get();
+
+            const batch = db.batch();
+            let count = 0;
+
+            snapshot.docs.forEach(doc => {
+              const data = doc.data();
+              if (!data.hwids || data.hwids.length === 0) {
+                batch.delete(doc.ref);
+                count++;
+              }
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${count} unused license(s)!`);
+
+            // Refresh DataTables
+            const user = firebase.auth().currentUser;
+            if (user && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                user.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete unused error:', error);
+            alert('❌ Error deleting unused licenses: ' + error.message);
+          }
+        });
+      }
+
+      // ===== USERS BUTTONS =====
+
+      // Export Users Button
+      const exportUsersButton = document.querySelector('button[name="dlusers"]');
+      if (exportUsersButton) {
+        exportUsersButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('app_users').get();
+
+            let csvContent = "Username,Email,HWID,IP,Created At,Expires At,Last Login,Banned\n";
+
+            snapshot.forEach(doc => {
+              const data = doc.data();
+              const createdAt = data.createdAt && data.createdAt.toDate ? data.createdAt.toDate().toISOString() : 'N/A';
+              const expiresAt = data.expiresAt && data.expiresAt.toDate ? data.expiresAt.toDate().toISOString() : 'Never';
+              const lastLogin = data.lastLogin && data.lastLogin.toDate ? data.lastLogin.toDate().toISOString() : 'Never';
+
+              csvContent += `"${data.username || ''}","${data.email || ''}","${data.hwid || ''}","${data.ip || ''}","${createdAt}","${expiresAt}","${lastLogin}","${data.banned ? 'Yes' : 'No'}"\n`;
+            });
+
+            // Download CSV
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `users_${new Date().getTime()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            alert('✅ Users exported successfully!');
+          } catch (error) {
+            console.error('Export users error:', error);
+            alert('❌ Error exporting users: ' + error.message);
+          }
+        });
+      }
+
+      // Delete All Users Button
+      const deleteAllUsersButton = document.querySelector('button[data-modal-toggle="del-all-users-modal"]');
+      if (deleteAllUsersButton) {
+        deleteAllUsersButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Are you sure you want to delete ALL users? This cannot be undone!')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('app_users').get();
+
+            const batch = db.batch();
+            snapshot.docs.forEach(doc => {
+              batch.delete(doc.ref);
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${snapshot.size} user(s)!`);
+
+            // Refresh DataTables
+            const currentUser = firebase.auth().currentUser;
+            if (currentUser && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                currentUser.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete all users error:', error);
+            alert('❌ Error deleting users: ' + error.message);
+          }
+        });
+      }
+
+      // Delete Selected Users Button
+      const deleteSelectedUsersButton = document.getElementById('delete-selected-users');
+      if (deleteSelectedUsersButton) {
+        deleteSelectedUsersButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          // Get all checked checkboxes in users table
+          const checkedBoxes = document.querySelectorAll('#kt_datatable_users input[type="checkbox"]:checked');
+
+          if (checkedBoxes.length === 0) {
+            alert('⚠️ Please select at least one user to delete');
+            return;
+          }
+
+          if (!confirm(`⚠️ Delete ${checkedBoxes.length} selected user(s)?`)) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+
+            // Get all users to find matching usernames
+            const usersSnapshot = await db.collection('app_users').get();
+            const batch = db.batch();
+            let deleteCount = 0;
+
+            checkedBoxes.forEach(checkbox => {
+              const row = checkbox.closest('tr');
+              if (row) {
+                const cells = row.querySelectorAll('td');
+                if (cells.length > 1) {
+                  const username = cells[1].textContent.trim();
+
+                  // Find and delete user by username
+                  usersSnapshot.docs.forEach(doc => {
+                    if (doc.data().username === username) {
+                      batch.delete(doc.ref);
+                      deleteCount++;
+                    }
+                  });
+                }
+              }
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${deleteCount} user(s)!`);
+
+            // Refresh DataTables
+            const currentUser = firebase.auth().currentUser;
+            if (currentUser && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                currentUser.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete selected users error:', error);
+            alert('❌ Error deleting selected users: ' + error.message);
+          }
+        });
+      }
+
+      // Delete Expired Users Button
+
+      // Delete Expired Users Button
+      const deleteExpiredUsersButton = document.querySelector('button[data-modal-toggle="del-expired-users-modal"]');
+      if (deleteExpiredUsersButton) {
+        deleteExpiredUsersButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Delete all EXPIRED users?')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const now = new Date();
+            const snapshot = await db.collection('app_users').get();
+
+            const batch = db.batch();
+            let count = 0;
+
+            snapshot.docs.forEach(doc => {
+              const data = doc.data();
+              if (data.expiresAt && data.expiresAt.toDate) {
+                const expiryDate = data.expiresAt.toDate();
+                if (expiryDate < now) {
+                  batch.delete(doc.ref);
+                  count++;
+                }
+              }
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully deleted ${count} expired user(s)!`);
+
+            // Refresh DataTables
+            const currentUser = firebase.auth().currentUser;
+            if (currentUser && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                currentUser.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Delete expired users error:', error);
+            alert('❌ Error deleting expired users: ' + error.message);
+          }
+        });
+      }
+
+      // Reset All Users HWID Button
+      const resetHwidButton = document.querySelector('button[data-modal-toggle="reset-all-users-hwid-modal"]');
+      if (resetHwidButton) {
+        resetHwidButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Reset HWID for ALL users?')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('app_users').get();
+
+            const batch = db.batch();
+            snapshot.docs.forEach(doc => {
+              batch.update(doc.ref, { hwid: null });
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully reset HWID for ${snapshot.size} user(s)!`);
+
+            // Refresh DataTables
+            const currentUser = firebase.auth().currentUser;
+            if (currentUser && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                currentUser.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Reset HWID error:', error);
+            alert('❌ Error resetting HWID: ' + error.message);
+          }
+        });
+      }
+
+      // Unban All Users Button
+      const unbanAllButton = document.querySelector('button[data-modal-toggle="unban-all-users-modal"]');
+      if (unbanAllButton) {
+        unbanAllButton.addEventListener('click', async function (e) {
+          e.preventDefault();
+
+          if (!confirm('⚠️ Unban ALL users?')) {
+            return;
+          }
+
+          try {
+            const db = firebase.firestore();
+            const snapshot = await db.collection('app_users').get();
+
+            const batch = db.batch();
+            snapshot.docs.forEach(doc => {
+              batch.update(doc.ref, { banned: false });
+            });
+
+            await batch.commit();
+
+            alert(`✅ Successfully unbanned ${snapshot.size} user(s)!`);
+
+            // Refresh DataTables
+            const currentUser = firebase.auth().currentUser;
+            if (currentUser && typeof initDataTables === 'function') {
+              setTimeout(() => {
+                currentUser.getIdToken().then((idToken) => initDataTables(idToken));
+              }, 500);
+            }
+          } catch (error) {
+            console.error('Unban users error:', error);
+            alert('❌ Error unbanning users: ' + error.message);
+          }
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

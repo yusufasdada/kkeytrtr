@@ -1,0 +1,153 @@
+/* Genel gövde ayarları */
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #09090d;
+    color: #ffffff;
+    margin: 0;
+    padding: 0;
+}
+
+/* Sidebar stil */
+#sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #0f0f17;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+    transition: width 0.3s ease;
+}
+
+#sidebar div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#sidebar div div {
+    max-width: 150px;
+}
+
+/* Menü linkleri stil */
+#sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+#sidebar ul li a {
+    display: block;
+    padding: 12px 20px;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+#sidebar ul li a:hover {
+    background-color: #1c64f2;
+    transform: translateX(2px);
+}
+
+/* Ana içerik alanı */
+main {
+    margin-left: 250px;
+    padding: 20px;
+    max-width: calc(100% - 250px);
+    transition: margin-left 0.3s ease;
+}
+
+/* Sayfa başlığı */
+h1 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+}
+
+/* Button stilleri */
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+.btn-create {
+    background-color: #007bff;
+    color: #fff;
+}
+
+.btn-create:hover {
+    background-color: #0069d9;
+}
+
+.btn-action {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.btn-action:hover {
+    background-color: #218838;
+}
+
+/* Table stilleri */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+thead {
+    background-color: #1c64f2;
+}
+
+thead th {
+    padding: 12px;
+    text-align: left;
+    font-weight: normal;
+    font-size: 1em;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #121212;
+}
+
+tbody tr:hover {
+    background-color: #1f1f1f;
+}
+
+tbody td {
+    padding: 12px;
+    font-size: 0.95em;
+}
+
+/* Stil for unban/banned status */
+.status-unbanned {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.status-banned {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+/* Responsive tasarım */
+@media(max-width: 768px) {
+    #sidebar {
+        width: 200px;
+    }
+    main {
+        margin-left: 200px;
+    }
+}

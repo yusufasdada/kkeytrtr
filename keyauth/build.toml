@@ -1,0 +1,2 @@
+functions = "netlify/functions"  # Serverless fonksiyonlar nerede?
+publish = "."                     # Hangi klasörü yayınlasın? (root = tüm proje)

@@ -1,0 +1,3 @@
+from = "/*"              # Tüm URL'ler
+to = "/index.html"       # index.html'e yönlendir
+status = 200             # SPA routing için (panel.html gibi sayfalar için)

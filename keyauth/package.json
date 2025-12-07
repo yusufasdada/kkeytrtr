@@ -1,0 +1,8 @@
+{
+  "name": "keyauth-dashboard",
+  "version": "1.0.0",
+  "description": "KeyAuth-like licensing system",
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}
